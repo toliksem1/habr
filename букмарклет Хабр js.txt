@@ -1,0 +1,29 @@
+javascript:(function(){
+  const title = document.title.replace(/\s*\/\s*Хабр\s*$/, '').trim();
+  const url = location.href;
+  const text = title + '\n' + url;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert('Скопійовано:\n\n' + text))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+
+  function fallbackCopy(str) {
+    const ta = document.createElement('textarea');
+    ta.value = str;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      alert('Скопійовано:\n\n' + str);
+    } catch (e) {
+      prompt('Не вдалося скопіювати. Скопіюйте вручну:', str);
+    }
+    document.body.removeChild(ta);
+  }
+})();
